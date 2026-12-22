@@ -1,0 +1,33 @@
+#!/bin/bash
+
+# parameters:
+# -start_number 0: zero based file naming
+# -vsync 0: no frame dropping or duplication
+
+scale=1920
+
+mkdir -p videos/${scale}
+
+# cpu scale.
+# for i in $(ls videos/original/*.MP4); do
+# 	printf "\nConverting $(basename $i):\n"
+# 	ffmpeg -y -i $i \
+# 		-vf scale=${scale}:-1 \
+# 		-b:v 8M \
+# 		-vsync 0 ${i/original/${scale}} \
+# 		-hide_banner -loglevel error -stats
+# done
+
+# gpu scale -- does not interpolate at-all, even specifying the algo is ignored.
+for i in $(ls videos/original/*.MP4); do
+	printf "\nConverting $(basename $i):\n"
+	ffmpeg -y \
+		-hwaccel cuda \
+		-hwaccel_output_format cuda \
+		-i $i \
+		-vf scale_cuda=${scale}:-1 \
+		-c:v hevc_nvenc \
+		-b:v 8M \
+		-vsync 0 ${i/original/${scale}} \
+		-hide_banner -loglevel error -stats
+done

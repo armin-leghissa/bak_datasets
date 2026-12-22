@@ -1,0 +1,43 @@
+#!/bin/bash
+
+# parameters:
+# -q:v [1..31], 1 is best
+# -start_number 0: zero based file naming
+# -vsync 0: no frame dropping or duplication
+
+width=1920
+quality=4
+
+# cpu scaling
+for i in $(ls videos/original/*.MP4); do
+	file=$(basename $i)
+	path=images/${width}/${file/.MP4/}
+	printf "\nConverting ${file}:\n"
+	mkdir -p "$path"
+	ffmpeg -y \
+		-vsync 0  \
+		-i $i \
+		-vf scale=${width}:-1 \
+		-q:v $quality \
+		-start_number 0 \
+		$path/%04d.jpg \
+		-hide_banner -loglevel error -stats
+done
+
+# gpu scaling:
+# for i in $(ls videos/original/*.MP4); do
+# 	file=$(basename $i)
+# 	path=images/${width}/${file/.MP4/}
+# 	printf "\nConverting ${file}:\n"
+# 	mkdir -p "$path"
+# 	ffmpeg -y \
+# 		-vsync 0 \
+# 		-c:v h264_cuvid \
+# 		-resize ${width}x1080 \
+# 		-i $i \
+# 		-q:v $quality \
+# 		-start_number 0 \
+# 		$path/%04d.jpg \
+# 		-hide_banner -loglevel error -stats
+# done
+

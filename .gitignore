@@ -1,0 +1,4 @@
+# image and movie data of the PDESTRE dataset is too big for the git-lfs servers.
+# they are limited to 10GB while a single img set takes ~50GiB.
+**/videos
+**/images
